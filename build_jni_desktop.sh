@@ -188,15 +188,17 @@ fi
 # Collect source files, excluding the original YogaNative.kt (we use the patched version)
 KT_SOURCES=()
 JAVA_SOURCES=()
-while IFS= read -r -d '' f; do
-    if [ "$f" = "$JAVA_SRC_DIR/YogaNative.kt" ]; then
-        continue
-    fi
-    case "$f" in
-        *.kt) KT_SOURCES+=("$f") ;;
-        *.java) JAVA_SOURCES+=("$f") ;;
-    esac
-done < <(find "$JAVA_SRC_DIR" "$REPO_ROOT/java/com/facebook/yoga/annotations" -type f \( -name '*.kt' -o -name '*.java' \) -print0)
+
+for f in "$JAVA_SRC_DIR"/*.kt "$REPO_ROOT/java/com/facebook/yoga/annotations"/*.kt; do
+    [ -f "$f" ] || continue
+    [ "$(basename "$f")" = "YogaNative.kt" ] && continue
+    KT_SOURCES+=("$f")
+done
+
+for f in "$JAVA_SRC_DIR"/*.java; do
+    [ -f "$f" ] || continue
+    JAVA_SOURCES+=("$f")
+done
 
 # Add the patched YogaNative.kt
 KT_SOURCES+=("$PATCHED_DIR/com/facebook/yoga/YogaNative.kt")
